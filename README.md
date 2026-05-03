@@ -1,6 +1,6 @@
 # CombDetPatch — Combined Detection and Patch-Suggestion Pipeline
 
-Implementation companion for the paper *"CombDetPatch: A Unified RAG-Augmented Multi-Task Pipeline for Source Code Vulnerability Detection, Explanation and Patch Generation"* by **Sahal Saeed (22I-0476)** and **Zain Ul Wahab (22I-0638)**, FAST-NUCES, Information Security final project (May 2026).
+Implementation companion for the paper *"CombDetPatch: A Unified RAG-Augmented Multi-Task Pipeline for Source Code Vulnerability Detection, Explanation and Patch Generation"* by **Sahal Saeed (22I-0476)** and **Zain Ul Wahab (22I-0491)**, FAST-NUCES, Information Security final project (May 2026).
 
 This codebase realises the four-module methodology proposed in our literature-review assignment, addressing eight research gaps identified in our survey base paper *Sheng et al., 2025, "LLMs in Software Security"* (ACM CSUR 58:5 — [doi:10.1145/3769082](https://doi.org/10.1145/3769082)).
 
