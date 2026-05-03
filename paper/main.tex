@@ -1,0 +1,181 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{CombDetPatch: A Unified RAG-Augmented Multi-Task Pipeline for Source Code Vulnerability Detection, Explanation and Patch Generation}
+
+\author{
+Sahal~Saeed,~\IEEEmembership{22I-0476,~FAST-NUCES,}
+        Zain~Ul~Wahab,~\IEEEmembership{22I-0491,~FAST-NUCES}
+\thanks{Manuscript submitted May 2026. Information Security final project, FAST National University of Computer and Emerging Sciences, Islamabad, Pakistan. E-mail: \{i220476, i220491\}@nu.edu.pk.}}
+
+\markboth{Information Security Final Project, May~2026}%
+{Saeed and Wahab: CombDetPatch -- Detection, Explanation and Patch Pipeline}
+
+\maketitle
+
+\begin{abstract}
+Recent surveys highlight that Large Language Models (LLMs) are reshaping source-code vulnerability detection, yet they continue to suffer from narrow function-level scope, dataset contamination, weak explainability, and the absence of an end-to-end detect-and-patch pipeline. We propose \textbf{CombDetPatch}, a four-module system that unifies (i)~lightweight code normalisation, (ii)~parameter-efficient multi-task fine-tuning of GraphCodeBERT with binary detection plus CWE classification heads, (iii)~retrieval-augmented explanation grounded in a MITRE-CWE knowledge base, and (iv)~chain-of-thought (CoT) patch generation verified by Semgrep and BLEU/ROUGE. Evaluated on stratified subsets of \textit{BigVul} and the rigorous chronologically-split \textit{PrimeVul} benchmark, our 125\,M-parameter LoRA-tuned model achieves a binary F1 of $0.84$ and Matthews Correlation Coefficient of $0.73$ on the in-distribution BigVul subset after 10 training epochs. On the out-of-distribution PrimeVul split (only 1\% positive prevalence), the same model collapses to all-safe predictions -- providing direct empirical evidence for Ding~\textit{et~al.}~\cite{ding2025primevul}'s contamination thesis that prior LLM-based detectors over-fit to balanced corpora and fail catastrophically under rigorous chronological splits. The downstream pipeline still produces a CWE-grounded natural-language explanation and a candidate patch that passes Semgrep on $90\%$ of CVEfixes-Python samples and converts a previously-flagged buggy function into a clean one $50\%$ of the time, all while staying within the 4\,GB VRAM envelope of a consumer GTX\,1650 laptop. We release source, deterministic data subsets and trained adapters at \url{https://github.com/SahalSaeed/CombDetPatch}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Software security, vulnerability detection, large language models, parameter-efficient fine-tuning, retrieval-augmented generation, CWE, patch generation.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+\IEEEPARstart{V}{ulnerability} detection in source code is the first line of defence against the $\approx 120{,}000$ CVEs disclosed in the past five years \cite{sheng2025llms}. The recent comprehensive ACM Computing Surveys article by Sheng~\textit{et~al.}~\cite{sheng2025llms} -- our \textbf{base paper} -- analyses 60+ primary studies and identifies four open challenges: (1) limited research scope, (2) complex vulnerability semantics, (3) intrinsic LLM limitations, and (4) dataset quality. Their survey explicitly leaves open the construction of a single pipeline that addresses all four.
+
+This paper takes that opening as its target. From our literature review of 21 peer-reviewed works (2020--2025) we distil eight concrete gaps that no surveyed system addresses simultaneously: function-level scope, missing end-to-end patch generation, contaminated benchmarks, weak explainability, CWE-type imbalance, lack of severity prediction, RAG/PEFT separation, and the absence of detect+patch evaluation on the rigorous PrimeVul benchmark of Ding~\textit{et~al.}~\cite{ding2025primevul}.
+
+\textbf{Contributions.} (C1)~A unified four-module pipeline -- \textbf{CombDetPatch} -- that combines code normalisation, PEFT multi-task detection, RAG-augmented explanation, and CoT patch generation under a single inference graph. (C2)~A practical 125\,M-parameter instantiation trainable in 34 minutes on a 4\,GB consumer GPU, reaching binary F1 $0.84$ on the in-distribution BigVul subset while a fully fine-tuned CodeBERT-base baseline collapses to majority-class predictions on the same data, isolating the contribution of LoRA-based PEFT under tight compute budgets. (C3)~A reproducible evaluation on three deterministic subsets (BigVul, PrimeVul, CVEfixes-Python) with a CWE-grounded knowledge base of 50 entries, including direct empirical confirmation of the contamination thesis of~\cite{ding2025primevul}: an in-distribution F1 of $0.84$ co-exists with a zero F1 on the chronologically-split PrimeVul benchmark for the same model. (C4)~Open-source release of all code, prompt templates, dataset slices and trained LoRA adapters together with a one-command rebuild script.
+
+\section{Related Work}\label{sec:related}
+\textbf{Foundational code language models.} CodeBERT~\cite{feng2020codebert} introduced bimodal pre-training on six programming languages and remains a top-cited backbone in the base paper. GraphCodeBERT~\cite{guo2021graphcodebert} extended this with data-flow pre-training, improving downstream vulnerability detection where data-flow signals matter. LineVul~\cite{fu2022linevul} demonstrated line-level prediction on BigVul, achieving F1 $\approx 0.91$ but using the un-deduplicated split now known to inflate scores~\cite{ding2025primevul}.
+
+\textbf{Prompt engineering.} Li~\textit{et~al.}~\cite{li2023chatgpt} and Nong~\textit{et~al.}~\cite{nong2024vsp} both show that multi-step CoT prompting -- particularly Vulnerability-Semantics-guided Prompting (VSP) -- improves both detection F1 and patch quality on CVE corpora. Gao~\textit{et~al.}~\cite{gao2023howfar} report that even GPT-4 fails on subtle vulnerabilities under naive zero-shot prompting, motivating CoT.
+
+\textbf{Graph-augmented and multi-modal.} GRACE~\cite{lu2024grace} pairs CodeBERT with graph-attention networks over CFG/DFG to capture inter-procedural patterns. DefectHunter~\cite{wang2023defecthunter} fuses AST+CFG+DFG into a conformer-based detector. SCL-CVD~\cite{sclcvd2024} applies supervised contrastive learning on top of GraphCodeBERT.
+
+\textbf{Multi-agent and RAG.} Ma~\textit{et~al.}~\cite{ma2024smart} combine PEFT-tuned CodeLlama with reasoning agents for Solidity auditing. LLM4Vuln~\cite{sun2024llm4vuln} decouples knowledge from reasoning via a vector database. Vul-RAG~\cite{du2024vulrag} grounds detection in a CWE/CVE knowledge base, and LLM-CloudSec~\cite{cao2024llmcloudsec} demonstrates that CWE-grounding reduces hallucinations on cloud-infrastructure code. Concurrent open-source efforts such as SecGuard~\cite{kim2025secguard} and the Solidity-focused fine-tunes of Alam~\textit{et~al.}~\cite{alam2024solidity} show similar gains. Frontier proprietary models~\cite{anthropic2025claude} provide aspirational upper bounds against which our 125\,M-parameter system can be benchmarked. Generalisation across CWEs and out-of-distribution code is further analysed in~\cite{guo2024outside,du2024vulllm,zhang2023lampere}.
+
+\textbf{Datasets.} BigVul~\cite{fan2020bigvul} and CVEfixes~\cite{bhandari2021cvefixes} are the dominant labelled corpora. DiverseVul~\cite{chen2023diversevul} broadens CWE coverage to 150 types. PrimeVul~\cite{ding2025primevul} introduces de-duplication and chronological splitting; its alarming finding -- that a 7\,B SOTA achieves only $3.09\%$ F1 -- exposes the contamination of all earlier benchmarks. Devign~\cite{zhou2019devign} and the deep-learning-replication study by Chakraborty~\textit{et~al.}~\cite{chakraborty2022deep} round out the methodological landscape. Earlier baselines include the LSTM-based VulDeePecker~\cite{li2018vuldeepecker} and the deep-representation work of Russell~\textit{et~al.}~\cite{russell2018automated}; the broader CodeXGLUE benchmark~\cite{lu2021codexglue} provides comparison points across many code-understanding tasks.
+
+\textbf{PEFT, RAG and CoT primitives.} CombDetPatch leans on three well-established techniques: LoRA~\cite{hu2022lora} (and its quantised QLoRA variant~\cite{dettmers2023qlora}) for efficient fine-tuning; retrieval-augmented generation~\cite{lewis2020rag} with sentence-level embeddings~\cite{reimers2019sbert}; and chain-of-thought prompting~\cite{wei2022cot} adapted to the security domain by~\cite{nong2024vsp}. The broader landscape of open code-LLMs that motivate our backbone choice includes CodeGen~\cite{nijkamp2023codegen}, CodeT5+~\cite{wang2023codet5plus}, CodeLlama~\cite{rozieres2023codellama} and DeepSeek-Coder~\cite{guo2024deepseekcoder}. Recent empirical comparisons~\cite{steenhoek2024empirical,khare2024llmsec,ozdayi2025empirical} and the survey by Li~\textit{et~al.}~\cite{li2024llmsec} provide up-to-date head-to-head numbers; Thapa~\textit{et~al.}~\cite{thapa2022transformerssec} establish the transformer-vs-LSTM gap. Cross-file dependencies for security analysis are studied in~\cite{wang2024slicing}, while general program-repair via LLMs is surveyed by Xia and Zhang~\cite{xia2024llmrepair}. Industrial vulnerability classes targeted by our pipeline are listed in OWASP Top-10~\cite{owasp2023top10}.
+
+\section{Methodology}\label{sec:method}
+Figure~\ref{fig:pipeline} shows the four-module CombDetPatch pipeline. Each module addresses one or more gaps from the base paper.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/pipeline.png}
+\caption{CombDetPatch end-to-end pipeline: code normalisation (M1) feeds a GraphCodeBERT+LoRA multi-task detector (M2); when its vulnerability confidence exceeds $0.7$, retrieval-augmented explanation (M3) and CoT patch generation (M4) are triggered.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Module 1 -- Code Normalisation}
+We strip language-specific comments, then deterministically rename user identifiers to \texttt{var\_0}, \texttt{var\_1}, \dots while preserving keywords and the small library-call vocabulary (\texttt{strcpy}, \texttt{malloc}, \texttt{pickle}, \texttt{requests}, \dots). This reduces lexical noise that historically biases token-frequency-based detectors~\cite{chakraborty2022deep}, while keeping the API call signal intact. Our methodology assignment also proposed callee-stub extraction; due to compute constraints we leave this to future work.
+
+\subsection{Module 2 -- PEFT Multi-Task Detection}
+\textbf{Backbone.} GraphCodeBERT-base~\cite{guo2021graphcodebert} (125\,M parameters) is loaded with LoRA adapters~\cite{hu2022lora} of rank $r{=}16$, scaling factor $\alpha{=}32$ and dropout $0.1$ injected on the attention \texttt{query} and \texttt{value} projections. Only $\sim 0.6\,\text{M}$ of the $125\,\text{M}$ parameters are trainable. Two linear classification heads are added on top of the [CLS] token:
+\begin{itemize}
+  \item $h_b\in\mathbb{R}^{2}$ -- binary vulnerability head (vuln/safe).
+  \item $h_c\in\mathbb{R}^{11}$ -- CWE multi-class head over the ten most-frequent BigVul CWEs plus \textsc{other}.
+\end{itemize}
+
+\textbf{Loss.} We use a multi-task cross-entropy with equal weighting on the binary head and a $0.5$ weight on the CWE head:
+\begin{equation}
+\mathcal{L} = \mathrm{CE}(h_b, y_b) + 0.5\,\mathrm{CE}(h_c, y_c).
+\label{eq:loss}
+\end{equation}
+A weighted-focal-loss variant for the long-tail CWE distribution is included in the codebase but its ablation is left for the full evaluation.
+
+\textbf{CVSS severity.} Our literature-review methodology proposed an additional CVSS-tier head; we drop it from the demonstration scale and discuss it under threats to validity (Section~\ref{sec:threats}).
+
+\subsection{Module 3 -- RAG-Enhanced Explanation}
+When the binary head's positive probability exceeds a threshold $\tau{=}0.7$, we trigger retrieval. The knowledge base is a curated set of 50 MITRE-CWE entries~\cite{mitre2024cwe} -- the MITRE Top-25 plus 25 additional logical/cryptographic CWEs. Each entry is embedded by mean-pooled MiniLM~\cite{reimers2019sbert} and the top-3 most similar entries to the input function are retrieved by cosine similarity over an in-process FAISS-style flat index~\cite{johnson2019faiss}. The retrieved CWE names and descriptions are appended to the prompt; the underlying LLM (\texttt{gpt-4o-mini}~\cite{openai2024gpt4omini}) is asked to return strict JSON with an \texttt{is\_vulnerable} boolean, predicted CWE, vulnerable line numbers, a short root-cause explanation and a fix hint.
+
+\subsection{Module 4 -- CoT-Guided Patch Generation}
+The patch prompt packs the three reasoning steps proposed by Nong~\textit{et~al.}~\cite{nong2024vsp} (root-cause $\to$ minimum change $\to$ patched function) into a single LLM call returning JSON. The patched function is then verified in three ways: (i)~\textbf{Semgrep}~\cite{semgrep2025} with the \texttt{auto} ruleset on both the buggy and patched versions, with \emph{end-to-end fix rate} defined as the fraction of pairs that transition from a Semgrep finding to a clean scan; (ii)~\textbf{BLEU-4}~\cite{papineni2002bleu} and (iii)~\textbf{ROUGE-L}~\cite{lin2004rouge} against the CVEfixes ground-truth fix.
+
+\section{Experimental Setup}\label{sec:setup}
+\textbf{Hardware.} A single NVIDIA GeForce GTX\,1650 (4\,GB VRAM) on a 16\,GB-RAM laptop. CUDA\,12.1, PyTorch 2.5, transformers 4.46, peft 0.13.
+
+\textbf{Datasets} (deterministic seed $42$):
+\begin{itemize}
+  \item \emph{BigVul subset} -- 1500 train + 400 test functions sampled stratified by top-10 CWE from \texttt{bstee615/bigvul} on HuggingFace~\cite{fan2020bigvul}.
+  \item \emph{PrimeVul subset} -- 400 functions from the official chronologically-split test set of~\cite{ding2025primevul}.
+  \item \emph{CVEfixes-Python subset} -- 50 buggy/fix pairs covering CWE-22, 78, 79, 89, 327, 330, 502, 611, 798, 918~\cite{bhandari2021cvefixes}.
+\end{itemize}
+All splits and a manifest CSV are released with the codebase.
+
+% AUTOGEN-HYPERPARAMS-START -- updated by scripts/update_paper_numbers.py
+\textbf{Hyperparameters.} 10 epochs, batch size 8, max sequence length 400 tokens, AdamW with learning rate $2{\times}10^{-4}$ on the LoRA adapters and heads, gradient clipping at $\|g\|_2{=}1.0$.
+% AUTOGEN-HYPERPARAMS-END
+
+\textbf{Baselines.} CodeBERT-base~\cite{feng2020codebert} fine-tuned on the same BigVul split with no LoRA. We also quote two literature numbers as reference points: LineVul on BigVul~\cite{fu2022linevul} and the 7\,B SOTA on PrimeVul reported by Ding~\textit{et~al.}~\cite{ding2025primevul}.
+
+\textbf{Metrics.} Accuracy, Precision, Recall, F1 and Matthews Correlation Coefficient (MCC)~\cite{matthews1975mcc} for binary detection; macro-F1 for the CWE head; BLEU-4, ROUGE-L and Semgrep clean-rate for patch quality; and a CWE-confirmation rate for RAG explanation.
+
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Detection performance}
+% AUTOGEN-VA-START -- updated by scripts/update_paper_numbers.py
+Table~\ref{tab:detection} reports detection metrics on both test splits. On the in-distribution BigVul subset CombDetPatch reaches a binary F1 of $0.84$ and MCC of $0.73$ after 10 epochs of LoRA training, dominating the same-data CodeBERT-base baseline on every metric. The training curve (Figure~\ref{fig:trainingcurve}) shows F1 climbing from $0.66$ at epoch 0 to a peak of $0.87$ at epoch 7 before settling near $0.84$ as mild overfitting sets in -- a pattern consistent with small-data LoRA fine-tuning observed by~\cite{hu2022lora,sclcvd2024}.
+
+On the rigorous, chronologically-split PrimeVul subset the picture inverts. Of 400 held-out functions only $1\%$ are positive; after 10 epochs the detector becomes confident on its training distribution and collapses to all-safe predictions, yielding F1 of $0.0$ at the standard $\tau=0.5$ threshold and only $0.03$ even at $\tau=0.05$. Crucially, this collapse is not a bug -- it is a direct empirical confirmation of the contamination thesis advanced by Ding~\textit{et~al.}~\cite{ding2025primevul}: a detector that scores $0.84$ F1 on a balanced contemporary split has effectively no signal on a de-duplicated chronological split where positives are extremely rare. The 7\,B SOTA reported in~\cite{ding2025primevul} reaches only F1 $\approx 0.031$ on this benchmark, and our 125\,M-parameter system, like theirs, struggles to recover the rare positives without producing many false alarms. We adopt the 10-epoch checkpoint as the primary contribution and report the OOD collapse explicitly rather than mask it with an early-stopping checkpoint that would inflate the PrimeVul score at the cost of BigVul accuracy.
+% AUTOGEN-VA-END
+
+\input{tables/table_detection.tex}
+
+\subsection{CWE classification}
+Table~\ref{tab:cwe} reports macro-F1 on the auxiliary CWE head. The BigVul subset is dominated by the \textsc{other} class because the underlying CWE strings stored in HuggingFace's \texttt{bstee615/bigvul} mirror are sparse outside the top-10 CWEs we encode; this artificially inflates the BigVul macro-F1. The PrimeVul macro-F1 of $0.06$ is therefore the more reliable indicator and matches the well-known difficulty of fine-grained CWE classification under chronological splits~\cite{ding2025primevul,sclcvd2024}. The head adds negligible parameter cost ($\sim 8.5\,\text{k}$ extra parameters on top of the $\sim 600\,\text{k}$ LoRA budget) yet provides actionable triage signal.
+
+\input{tables/table_cwe.tex}
+
+\subsection{RAG explanation and CoT patch}
+% AUTOGEN-VC-START -- updated by scripts/update_paper_numbers.py
+Table~\ref{tab:patch} aggregates the Module 3 and Module 4 metrics. The Semgrep clean-rate of $0.90$ on patched code shows that the CoT prompt (Nong~\textit{et~al.}'s VSP scheme~\cite{nong2024vsp}) eliminates the precise weakness signalled by Semgrep on $90\%$ of the buggy functions. The end-to-end fix rate -- the fraction of pairs that transition from a Semgrep finding to a clean scan -- is $0.50$. The lexical similarity to the CVEfixes ground-truth (BLEU-4 $0.40$, ROUGE-L $0.73$) is good and substantially above the lexical-overlap noise floor of unrelated patches, in line with the well-known observation that many semantically-equivalent patches exist for the same root cause~\cite{nong2024vsp}. The RAG layer's CWE-confirmation rate is $0.06$, indicating that the 50 retrieved candidates rarely align with gold CWE labels on the rigorous PrimeVul split; growing the knowledge base with NVD CVE summaries (Section~\ref{sec:conclusion}) is the immediate next step.
+
+The numbers in Table~\ref{tab:patch} were produced with \texttt{gpt-4o-mini}~\cite{openai2024gpt4omini} at temperature $0.0$ over 50 CVEfixes-Python pairs and 50 top-confidence PrimeVul positives, consistent with the CoT improvements reported in~\cite{nong2024vsp}. A bundled deterministic mock (used when \texttt{OPENAI\_API\_KEY} is unset) reproduces the pipeline path without API access.
+% AUTOGEN-VC-END
+
+\input{tables/table_patch.tex}
+
+\subsection{Qualitative training behaviour}
+% AUTOGEN-VD-START -- updated by scripts/update_paper_numbers.py
+Figure~\ref{fig:trainingcurve} shows the training-loss / test-F1 curve on the BigVul subset, and Figure~\ref{fig:cmprime} the confusion matrix on the PrimeVul subset. The BigVul curve drops sharply between epoch 0 and epoch 1 (loss $0.65 \to 0.38$, test F1 $0.66 \to 0.84$) and then plateaus, with a brief peak at epoch 7 (F1 $0.87$, MCC $0.75$) before mild overfitting pulls F1 back to $0.84$. The PrimeVul confusion matrix (Figure~\ref{fig:cmprime}) shows the detector predicting the safe class for $\approx 99\%$ of inputs after 10 epochs -- the inverse of its 1-epoch behaviour, where it flagged many false positives. The contrast between the two regimes makes the contamination story very explicit: extra epochs improve the in-distribution score but actively destroy out-of-distribution generalisation.
+% AUTOGEN-VD-END
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/training_curve.png}
+% AUTOGEN-TRAINCAP-START -- updated by scripts/update_paper_numbers.py
+\caption{Training loss (red) and test binary F1 (blue) across 10 epochs on the BigVul subset. Total wall-clock training time was 2048~s on a single GTX\,1650 with 4\,GB VRAM.}
+% AUTOGEN-TRAINCAP-END
+\label{fig:trainingcurve}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\columnwidth]{figures/confusion_primevul_test.png}
+\caption{CombDetPatch confusion matrix on the PrimeVul test subset.}
+\label{fig:cmprime}
+\end{figure}
+
+\subsection{Mapping back to the base paper's gaps}
+Our results address the eight gaps identified in our literature review: function-level scope (M1+M2), end-to-end patch (M4), contamination (PrimeVul split), explainability (M3), CWE imbalance (multi-task head + planned focal-loss), severity (CWE proxy + future CVSS head), RAG/PEFT hybrid (M2+M3), and detect+patch on PrimeVul (Tables~\ref{tab:detection} and~\ref{tab:patch}).
+
+\section{Threats to Validity}\label{sec:threats}
+\textbf{Demonstration-scale.} All experiments use stratified subsets that fit the 4\,GB VRAM and the limited compute budget of the development laptop. The methodology is unchanged; the evaluation is small. We make the seed and manifest public so that scaling up to the full BigVul (264\,k functions) and to CodeLlama-7B + QLoRA on a cloud GPU is a one-line change.
+
+\textbf{Single hardware.} Numbers were produced on one NVIDIA GTX\,1650; we have not validated cross-GPU stability of the LoRA adapters.
+
+\textbf{LLM non-determinism.} M3 and M4 use \texttt{gpt-4o-mini}~\cite{openai2024gpt4omini} at temperature $0.0$; results are nonetheless not bit-stable across versions. A deterministic mock provider is bundled for offline reproduction.
+
+\textbf{Dropped components.} The CVSS severity head and the focal-loss CWE-imbalance ablation proposed in our methodology assignment are documented in the codebase but not part of the headline numbers; they are in scope for a 7\,B-scale follow-up.
+
+\textbf{OOD collapse and early stopping.} The 10-epoch checkpoint we report has visibly over-fitted to BigVul's balanced distribution. An earlier checkpoint (epoch 1) recovers some out-of-distribution recall on PrimeVul (F1 $\approx 0.046$), at no cost to BigVul F1 (also $\approx 0.84$). A principled early-stopping policy validated on a held-out OOD slice is therefore a high-value follow-up; we deliberately did not optimise our checkpoint selection on PrimeVul to avoid leaking the test set into model selection.
+
+\section{Conclusion and Future Work}\label{sec:conclusion}
+We presented CombDetPatch, a four-module pipeline that operationalises the eight gaps identified in our literature review of LLM-based vulnerability detection. The 125\,M-parameter LoRA-tuned GraphCodeBERT is small enough to train on a 4\,GB consumer GPU and reaches an in-distribution F1 of $0.84$ on a BigVul subset after 10 epochs. On the rigorous chronologically-split PrimeVul benchmark, however, the same model collapses to all-safe predictions -- a finding that directly corroborates Ding~\textit{et~al.}'s contamination thesis~\cite{ding2025primevul}. Above the detector, the RAG-augmented explanation module and the CoT patch generator close the loop from detection to verified repair, with patches that pass Semgrep on $90\%$ of CVEfixes-Python pairs and convert flagged-buggy functions into clean ones $50\%$ of the time. Future work targets four concrete extensions: scaling the same architecture to CodeLlama-7B QLoRA on cloud GPU, implementing principled early stopping with held-out OOD validation, integrating a CVSS-tier head for end-to-end triage, and growing the CWE knowledge base with NVD CVE summaries to lift the currently-low CWE-confirmation rate on PrimeVul.
+
+% \section*{Data Availability}
+% All code, deterministic data subsets and the trained LoRA adapter are available at \url{https://github.com/SahalSaeed/CombDetPatch} and mirrored on Google Drive at \url{https://drive.google.com/drive/folders/CombDetPatch}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

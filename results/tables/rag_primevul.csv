@@ -1,0 +1,51 @@
+i,gold_label,gold_cwe,pred_conf,pred_cwe,cwe_match,explanation_len,explanation,retrieved_top1,provider
+0,0,OTHER,0.9580011963844299,,False,109,"The function checks for null pointers and validates output port ranges, preventing potential vulnerabilities.",CWE-476,openai
+1,0,OTHER,0.9081772565841675,CWE-119,False,116,The function may write outside the bounds of the 'data' array if 'data_start_index' is negative or exceeds its size.,CWE-787,openai
+2,0,CWE-787,0.8851275444030762,CWE-476,False,91,Dereferencing pointers without checking for NULL can lead to crashes or undefined behavior.,CWE-119,openai
+3,0,OTHER,0.8792579770088196,,False,87,The function does not appear to have any vulnerabilities based on the provided context.,CWE-285-2,openai
+4,0,OTHER,0.8665022253990173,CWE-119,False,104,The function may write outside the bounds of the output tensor if dimensions are not properly validated.,CWE-119,openai
+5,0,CWE-200,0.8619391322135925,CWE-476,False,90,Dereferencing 'path' without checking if it's NULL can lead to a NULL pointer dereference.,CWE-476,openai
+6,0,CWE-476,0.8507856726646423,CWE-352,False,91,"The function does not verify the origin of requests, making it susceptible to CSRF attacks.",CWE-352,openai
+7,0,OTHER,0.8496814370155334,,False,96,The function does not appear to have any vulnerabilities related to the provided CWE candidates.,CWE-1188,openai
+8,0,CWE-200,0.8466265797615051,CWE-476,False,87,Dereferencing pxQueue without checking for NULL can lead to a NULL pointer dereference.,CWE-770,openai
+9,0,OTHER,0.8364254832267761,CWE-416,False,111,"The function may reference 'node' after it has been freed, leading to potential use-after-free vulnerabilities.",CWE-119,openai
+10,0,CWE-787,0.8315776586532593,CWE-119,False,106,The memcpy operation may write outside the allocated memory if range.start or range.end are out of bounds.,CWE-787,openai
+11,0,OTHER,0.8306230902671814,,False,78,The function does not process user input and only outputs static HTML content.,CWE-79-2,openai
+12,0,OTHER,0.8213279843330383,CWE-476,False,100,"The function dereferences 'current_klass' without checking if it is NULL, which can lead to a crash.",CWE-476,openai
+13,0,CWE-787,0.8026508092880249,CWE-476,False,100,Dereferencing 'cap->oap' and 'cap' without checking for NULL can lead to a NULL pointer dereference.,CWE-476,openai
+14,0,OTHER,0.7961107492446899,CWE-416,False,101,The function may dereference freed memory if 'title' is used after being freed without proper checks.,CWE-416,openai
+15,0,OTHER,0.7892361283302307,CWE-476,False,107,Dereferencing 'current_loader_data' and 'target_loader_data' without checking for NULL can lead to a crash.,CWE-399,openai
+16,1,OTHER,0.7852110266685486,,False,103,"The function checks for valid input sizes and handles attributes correctly, preventing vulnerabilities.",CWE-770,openai
+17,0,OTHER,0.7832684516906738,CWE-476,False,93,Dereferencing 'super_klass' without checking for NULL can lead to a NULL pointer dereference.,CWE-476,openai
+18,0,OTHER,0.7542833089828491,CWE-189,False,116,The addition of gain_for_left and gain_for_right may cause an overflow if their sum exceeds the maximum float value.,CWE-189,openai
+19,0,OTHER,0.7454985976219177,,False,96,The function does not appear to have any vulnerabilities related to the provided CWE candidates.,CWE-918,openai
+20,0,OTHER,0.7431506514549255,CWE-476,False,123,"The function dereferences the 'perm' pointer without checking if it is NULL, leading to potential NULL pointer dereference.",CWE-476,openai
+21,0,CWE-787,0.7345228791236877,CWE-476,False,90,Dereferencing 'cap->oap' without checking for NULL can lead to a NULL pointer dereference.,CWE-476,openai
+22,0,CWE-787,0.7303118109703064,CWE-918,False,104,"The function fetches URLs from an attacker-controlled source, leading to potential SSRF vulnerabilities.",CWE-918,openai
+23,0,OTHER,0.7288593649864197,CWE-1188,False,102,"The function uses environment variables without validating their values, leading to insecure defaults.",CWE-1188,openai
+24,0,OTHER,0.725302517414093,,False,98,The function does not exhibit any vulnerabilities related to resource management or memory safety.,CWE-377,openai
+25,0,CWE-787,0.7229076027870178,CWE-119,False,87,Buffer overflow may occur due to improper handling of the buffer size in strlcat calls.,CWE-416,openai
+26,0,OTHER,0.7166343331336975,CWE-770,False,117,"The function lacks a limit on memory allocation, which can lead to denial-of-service if too much memory is requested.",CWE-119,openai
+27,0,OTHER,0.7087149620056152,CWE-94,False,93,The use of untrusted input in the filename fields can lead to code injection vulnerabilities.,CWE-377,openai
+28,0,OTHER,0.7024797797203064,CWE-125,False,84,The function may read past the end of the buffer if 'col' exceeds the bounds of 's'.,CWE-787,openai
+29,0,OTHER,0.6934754848480225,CWE-416,False,87,The destructor may lead to use-after-free if m_Output is accessed after being released.,CWE-377,openai
+30,0,OTHER,0.6913453936576843,,False,102,The function does not exhibit any vulnerabilities related to memory management or resource allocation.,CWE-125,openai
+31,0,OTHER,0.6844398975372314,CWE-476,False,96,Dereferencing pointers without null checks can lead to null pointer dereference vulnerabilities.,CWE-476,openai
+32,0,CWE-125,0.6783799529075623,,False,114,The function does not appear to have any vulnerabilities related to buffer overflows or null pointer dereferences.,CWE-787,openai
+33,0,OTHER,0.6775863766670227,CWE-119,False,128,"The function modifies the length of the indent buffer without proper bounds checking, leading to potential out-of-bounds writes.",CWE-787,openai
+34,0,CWE-119,0.6757082343101501,CWE-119,True,152,"The function does not check if 'from->colorsTotal' exceeds the allocated size of 'to->red', 'to->blue', etc., leading to potential out-of-bounds writes.",CWE-787,openai
+35,0,CWE-416,0.6642304062843323,,False,81,The function does not contain any vulnerabilities related to the identified CWEs.,CWE-209,openai
+36,0,CWE-787,0.656318724155426,CWE-787,True,98,The function may write past the end of the buffer due to improper checks on the buffer boundaries.,CWE-119,openai
+37,0,CWE-125,0.6558288931846619,,False,94,The function appears to handle inputs and conditions properly without evident vulnerabilities.,CWE-119,openai
+38,0,OTHER,0.6537548303604126,,False,92,The function does not expose any vulnerabilities related to code execution or dereferencing.,CWE-95,openai
+39,0,CWE-125,0.6448018550872803,CWE-119,False,103,"The function may write outside the bounds of allocated memory for submaps, leading to buffer overflows.",CWE-119,openai
+40,0,CWE-787,0.6424364447593689,,False,104,The function does not appear to have any vulnerabilities related to memory management or format strings.,CWE-416,openai
+41,0,CWE-119,0.6392809152603149,CWE-119,True,139,"The function does not check if the pixel coordinates are within the bounds of the destination image, leading to potential buffer overflows.",CWE-119,openai
+42,0,OTHER,0.6337949633598328,CWE-502,False,99,"Untrusted ICC profile data is deserialized without validation, leading to potential code execution.",CWE-502,openai
+43,0,CWE-416,0.6326166391372681,CWE-476,False,110,"The function dereferences 'cred' without checking if it is NULL, which can lead to a NULL pointer dereference.",CWE-399,openai
+44,0,OTHER,0.628072202205658,CWE-476,False,113,Dereferencing 'vertices[i*4+3]' may lead to a NULL pointer dereference if 'vertices' is not properly initialized.,CWE-476,openai
+45,0,OTHER,0.6243091821670532,CWE-310,False,119,"The function may use weak cryptographic practices, particularly with CBC mode without proper padding or key management.",CWE-310,openai
+46,0,OTHER,0.61373370885849,CWE-369,False,107,"The function does not check if 'mm->min + 12' is zero before division, leading to potential divide by zero.",CWE-369,openai
+47,0,OTHER,0.6125929951667786,,False,81,The function does not exhibit any vulnerabilities related to the identified CWEs.,CWE-285-2,openai
+48,0,OTHER,0.605336606502533,,False,109,The function does not appear to have any vulnerabilities related to memory management or resource allocation.,CWE-416,openai
+49,0,OTHER,0.6049348711967468,CWE-119,False,90,The function may write beyond the allocated buffer if the input exceeds the expected size.,CWE-134,openai

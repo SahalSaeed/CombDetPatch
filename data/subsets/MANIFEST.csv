@@ -1,0 +1,5 @@
+name,rows,source,split,seed
+bigvul_train,1500,bstee615/bigvul (HF),train,42
+bigvul_test,400,bstee615/bigvul (HF),test,42
+primevul_test,400,colin/PrimeVul (HF),test,42
+cvefixes_python,50,synthetic-CWE,patch_pairs,42

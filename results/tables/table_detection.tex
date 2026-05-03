@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\caption{Detection performance on BigVul and PrimeVul subsets. Literature rows are quoted from cited works for context (no re-run).}
+\label{tab:detection}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllll}
+\hline
+dataset & model & accuracy & precision & recall & f1 & mcc \\
+\hline
+bigvul\_test & CombDetPatch (GraphCodeBERT+LoRA, multi-task) & 0.8600 & 0.9500 & 0.7600 & 0.8444 & 0.7348 \\
+bigvul\_test & CodeBERT-base (binary, no LoRA) & 0.5000 & 0.5000 & 1.0000 & 0.6667 & 0.0000 \\
+primevul\_test & CombDetPatch (GraphCodeBERT+LoRA, multi-task) & 0.9000 & 0.0000 & 0.0000 & 0.0000 & -0.0316 \\
+primevul\_test & CodeBERT-base (binary, no LoRA) & 0.0100 & 0.0100 & 1.0000 & 0.0198 & 0.0000 \\
+BigVul (lit.) & LineVul {[}Fu \& Tantithamthavorn 2022{]} & 0.9700 & 0.9700 & 0.8600 & 0.9100 & -- \\
+PrimeVul (lit.) & 7B SOTA {[}Ding et al. 2025{]} & -- & -- & -- & 0.0310 & -- \\
+\hline
+\end{tabular}}
+\end{table*}

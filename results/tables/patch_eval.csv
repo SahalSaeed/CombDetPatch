@@ -1,0 +1,251 @@
+id,cwe,bleu4,rougeL,semgrep_buggy_clean,semgrep_patched_clean,fixed_by_patch,provider,patched_code
+cvefix_000,CWE-89,1.0,1.0,False,True,True,openai,"def get_user(uid):
+    q = ""SELECT * FROM users WHERE id = ?""
+    return db.execute(q, (uid,)).fetchone()"
+cvefix_001,CWE-78,0.4111336169005197,0.896551724137931,False,True,True,openai,"import subprocess
+
+def ping(host):
+    return subprocess.run(['ping', '-c', '1', host], check=True)"
+cvefix_002,CWE-22,0.12748060881881787,0.48387096774193555,False,False,False,openai,"def read_file(name):
+    if '..' in name or '/' in name:
+        raise ValueError('Invalid file name')
+    with open('/srv/files/' + name) as f:
+        return f.read()"
+cvefix_003,CWE-79,0.6759531227215545,0.9268292682926829,True,True,False,openai,"from flask import request, escape
+
+def hello():
+    name = escape(request.args.get('name', ''))
+    return '<h1>Hello %s</h1>' % name"
+cvefix_004,CWE-798,0.2737928561916526,0.76,True,True,False,openai,"import os
+import requests
+
+def api():
+    api_key = os.getenv('API_KEY')
+    return requests.get('https://api.example.com/v1', headers={'Authorization': f'Bearer {api_key}'})"
+cvefix_005,CWE-327,0.00842758551239253,0.4,False,True,True,openai,"import hashlib
+
+def pwhash(p):
+    return hashlib.sha256(p.encode()).hexdigest()"
+cvefix_006,CWE-502,0.7598356856515925,0.8571428571428571,False,True,True,openai,"import json
+
+def load(b):
+    return json.loads(b)"
+cvefix_007,CWE-918,0.36302078534719906,0.7594936708860759,True,True,False,openai,"import requests
+from urllib.parse import urlparse
+
+def fetch(url):
+    allowed_domains = ['example.com', 'api.example.com']
+    parsed_url = urlparse(url)
+    if parsed_url.netloc not in allowed_domains:
+        raise ValueError('URL not allowed')
+    return requests.get(url, timeout=5).text"
+cvefix_008,CWE-611,0.03592143420342892,0.4571428571428572,True,True,False,openai,"import xml.etree.ElementTree as ET
+import xml.sax
+
+def parse(s):
+    parser = ET.XMLParser(resolve_entities=False)
+    return ET.fromstring(s, parser=parser)"
+cvefix_009,CWE-330,0.317023313852343,0.7096774193548386,False,True,True,openai,"import secrets
+
+def token():
+    return ''.join(chr(65 + secrets.randbelow(26)) for _ in range(32))"
+cvefix_010,CWE-89,1.0,1.0,False,True,True,openai,"def get_user(uid):
+    q = ""SELECT * FROM users WHERE id = ?""
+    return db.execute(q, (uid,)).fetchone()"
+cvefix_011,CWE-78,0.4111336169005197,0.896551724137931,False,True,True,openai,"import subprocess
+
+def ping(host):
+    return subprocess.run(['ping', '-c', '1', host], check=True)"
+cvefix_012,CWE-22,0.12748060881881787,0.48387096774193555,False,False,False,openai,"def read_file(name):
+    if '..' in name or '/' in name:
+        raise ValueError('Invalid file name')
+    with open('/srv/files/' + name) as f:
+        return f.read()"
+cvefix_013,CWE-79,0.6759531227215545,0.9268292682926829,True,True,False,openai,"from flask import request, escape
+
+def hello():
+    name = escape(request.args.get('name', ''))
+    return '<h1>Hello %s</h1>' % name"
+cvefix_014,CWE-798,0.2737928561916526,0.76,True,True,False,openai,"import os
+import requests
+
+def api():
+    api_key = os.getenv('API_KEY')
+    return requests.get('https://api.example.com/v1', headers={'Authorization': f'Bearer {api_key}'})"
+cvefix_015,CWE-327,0.00842758551239253,0.4,False,True,True,openai,"import hashlib
+
+def pwhash(p):
+    return hashlib.sha256(p.encode()).hexdigest()"
+cvefix_016,CWE-502,0.7598356856515925,0.8571428571428571,False,True,True,openai,"import json
+
+def load(b):
+    return json.loads(b)"
+cvefix_017,CWE-918,0.36302078534719906,0.7594936708860759,True,True,False,openai,"import requests
+from urllib.parse import urlparse
+
+def fetch(url):
+    allowed_domains = ['example.com', 'api.example.com']
+    parsed_url = urlparse(url)
+    if parsed_url.netloc not in allowed_domains:
+        raise ValueError('URL not allowed')
+    return requests.get(url, timeout=5).text"
+cvefix_018,CWE-611,0.03592143420342892,0.4571428571428572,True,True,False,openai,"import xml.etree.ElementTree as ET
+import xml.sax
+
+def parse(s):
+    parser = ET.XMLParser(resolve_entities=False)
+    return ET.fromstring(s, parser=parser)"
+cvefix_019,CWE-330,0.317023313852343,0.7096774193548386,False,True,True,openai,"import secrets
+
+def token():
+    return ''.join(chr(65 + secrets.randbelow(26)) for _ in range(32))"
+cvefix_020,CWE-89,1.0,1.0,False,True,True,openai,"def get_user(uid):
+    q = ""SELECT * FROM users WHERE id = ?""
+    return db.execute(q, (uid,)).fetchone()"
+cvefix_021,CWE-78,0.4111336169005197,0.896551724137931,False,True,True,openai,"import subprocess
+
+def ping(host):
+    return subprocess.run(['ping', '-c', '1', host], check=True)"
+cvefix_022,CWE-22,0.12748060881881787,0.48387096774193555,False,False,False,openai,"def read_file(name):
+    if '..' in name or '/' in name:
+        raise ValueError('Invalid file name')
+    with open('/srv/files/' + name) as f:
+        return f.read()"
+cvefix_023,CWE-79,0.6759531227215545,0.9268292682926829,True,True,False,openai,"from flask import request, escape
+
+def hello():
+    name = escape(request.args.get('name', ''))
+    return '<h1>Hello %s</h1>' % name"
+cvefix_024,CWE-798,0.2737928561916526,0.76,True,True,False,openai,"import os
+import requests
+
+def api():
+    api_key = os.getenv('API_KEY')
+    return requests.get('https://api.example.com/v1', headers={'Authorization': f'Bearer {api_key}'})"
+cvefix_025,CWE-327,0.00842758551239253,0.4,False,True,True,openai,"import hashlib
+
+def pwhash(p):
+    return hashlib.sha256(p.encode()).hexdigest()"
+cvefix_026,CWE-502,0.7598356856515925,0.8571428571428571,False,True,True,openai,"import json
+
+def load(b):
+    return json.loads(b)"
+cvefix_027,CWE-918,0.36302078534719906,0.7594936708860759,True,True,False,openai,"import requests
+from urllib.parse import urlparse
+
+def fetch(url):
+    allowed_domains = ['example.com', 'api.example.com']
+    parsed_url = urlparse(url)
+    if parsed_url.netloc not in allowed_domains:
+        raise ValueError('URL not allowed')
+    return requests.get(url, timeout=5).text"
+cvefix_028,CWE-611,0.03592143420342892,0.4571428571428572,True,True,False,openai,"import xml.etree.ElementTree as ET
+import xml.sax
+
+def parse(s):
+    parser = ET.XMLParser(resolve_entities=False)
+    return ET.fromstring(s, parser=parser)"
+cvefix_029,CWE-330,0.317023313852343,0.7096774193548386,False,True,True,openai,"import secrets
+
+def token():
+    return ''.join(chr(65 + secrets.randbelow(26)) for _ in range(32))"
+cvefix_030,CWE-89,1.0,1.0,False,True,True,openai,"def get_user(uid):
+    q = ""SELECT * FROM users WHERE id = ?""
+    return db.execute(q, (uid,)).fetchone()"
+cvefix_031,CWE-78,0.4111336169005197,0.896551724137931,False,True,True,openai,"import subprocess
+
+def ping(host):
+    return subprocess.run(['ping', '-c', '1', host], check=True)"
+cvefix_032,CWE-22,0.12748060881881787,0.48387096774193555,False,False,False,openai,"def read_file(name):
+    if '..' in name or '/' in name:
+        raise ValueError('Invalid file name')
+    with open('/srv/files/' + name) as f:
+        return f.read()"
+cvefix_033,CWE-79,0.6759531227215545,0.9268292682926829,True,True,False,openai,"from flask import request, escape
+
+def hello():
+    name = escape(request.args.get('name', ''))
+    return '<h1>Hello %s</h1>' % name"
+cvefix_034,CWE-798,0.2737928561916526,0.76,True,True,False,openai,"import os
+import requests
+
+def api():
+    api_key = os.getenv('API_KEY')
+    return requests.get('https://api.example.com/v1', headers={'Authorization': f'Bearer {api_key}'})"
+cvefix_035,CWE-327,0.00842758551239253,0.4,False,True,True,openai,"import hashlib
+
+def pwhash(p):
+    return hashlib.sha256(p.encode()).hexdigest()"
+cvefix_036,CWE-502,0.7598356856515925,0.8571428571428571,False,True,True,openai,"import json
+
+def load(b):
+    return json.loads(b)"
+cvefix_037,CWE-918,0.36302078534719906,0.7594936708860759,True,True,False,openai,"import requests
+from urllib.parse import urlparse
+
+def fetch(url):
+    allowed_domains = ['example.com', 'api.example.com']
+    parsed_url = urlparse(url)
+    if parsed_url.netloc not in allowed_domains:
+        raise ValueError('URL not allowed')
+    return requests.get(url, timeout=5).text"
+cvefix_038,CWE-611,0.03592143420342892,0.4571428571428572,True,True,False,openai,"import xml.etree.ElementTree as ET
+import xml.sax
+
+def parse(s):
+    parser = ET.XMLParser(resolve_entities=False)
+    return ET.fromstring(s, parser=parser)"
+cvefix_039,CWE-330,0.317023313852343,0.7096774193548386,False,True,True,openai,"import secrets
+
+def token():
+    return ''.join(chr(65 + secrets.randbelow(26)) for _ in range(32))"
+cvefix_040,CWE-89,1.0,1.0,False,True,True,openai,"def get_user(uid):
+    q = ""SELECT * FROM users WHERE id = ?""
+    return db.execute(q, (uid,)).fetchone()"
+cvefix_041,CWE-78,0.4111336169005197,0.896551724137931,False,True,True,openai,"import subprocess
+
+def ping(host):
+    return subprocess.run(['ping', '-c', '1', host], check=True)"
+cvefix_042,CWE-22,0.12748060881881787,0.48387096774193555,False,False,False,openai,"def read_file(name):
+    if '..' in name or '/' in name:
+        raise ValueError('Invalid file name')
+    with open('/srv/files/' + name) as f:
+        return f.read()"
+cvefix_043,CWE-79,0.6759531227215545,0.9268292682926829,True,True,False,openai,"from flask import request, escape
+
+def hello():
+    name = escape(request.args.get('name', ''))
+    return '<h1>Hello %s</h1>' % name"
+cvefix_044,CWE-798,0.2737928561916526,0.76,True,True,False,openai,"import os
+import requests
+
+def api():
+    api_key = os.getenv('API_KEY')
+    return requests.get('https://api.example.com/v1', headers={'Authorization': f'Bearer {api_key}'})"
+cvefix_045,CWE-327,0.00842758551239253,0.4,False,True,True,openai,"import hashlib
+
+def pwhash(p):
+    return hashlib.sha256(p.encode()).hexdigest()"
+cvefix_046,CWE-502,0.7598356856515925,0.8571428571428571,False,True,True,openai,"import json
+
+def load(b):
+    return json.loads(b)"
+cvefix_047,CWE-918,0.36302078534719906,0.7594936708860759,True,True,False,openai,"import requests
+from urllib.parse import urlparse
+
+def fetch(url):
+    allowed_domains = ['example.com', 'api.example.com']
+    parsed_url = urlparse(url)
+    if parsed_url.netloc not in allowed_domains:
+        raise ValueError('URL not allowed')
+    return requests.get(url, timeout=5).text"
+cvefix_048,CWE-611,0.03592143420342892,0.4571428571428572,True,True,False,openai,"import xml.etree.ElementTree as ET
+import xml.sax
+
+def parse(s):
+    parser = ET.XMLParser(resolve_entities=False)
+    return ET.fromstring(s, parser=parser)"
+cvefix_049,CWE-330,0.317023313852343,0.7096774193548386,False,True,True,openai,"import secrets
+
+def token():
+    return ''.join(chr(65 + secrets.randbelow(26)) for _ in range(32))"

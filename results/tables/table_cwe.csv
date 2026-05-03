@@ -1,0 +1,3 @@
+metric,value,n_classes
+CWE macro-F1 (BigVul test),1.0,11
+CWE macro-F1 (PrimeVul test),0.062,11

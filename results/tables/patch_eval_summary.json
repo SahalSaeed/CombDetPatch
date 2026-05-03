@@ -1,0 +1,8 @@
+{
+  "n": 50,
+  "mean_bleu4": 0.39725890091995003,
+  "mean_rougeL": 0.725070876469918,
+  "semgrep_pass_rate_patched": 0.9,
+  "fix_rate": 0.5,
+  "provider": "openai"
+}

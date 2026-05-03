@@ -1,0 +1,7 @@
+metric,value
+Mean BLEU-4 (M4 patch vs. CVEfixes ground-truth),0.3973
+Mean ROUGE-L (M4 patch vs. CVEfixes ground-truth),0.7251
+Semgrep clean rate on patched code,0.9
+End-to-end fix rate (Semgrep buggy to clean transition),0.5
+RAG CWE-confirmation rate (M3 vs. gold CWE),0.06
+Mean explanation length (chars),102.0

@@ -1,0 +1,6 @@
+{
+  "n": 50,
+  "cwe_match_rate": 0.06,
+  "mean_explanation_len": 101.96,
+  "provider": "openai"
+}

@@ -1,0 +1,29 @@
+# Byte-compiled / generated python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual env
+venv/
+.venv/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Heavy / regenerable
+data/llm_cache/
+results/checkpoints/*.pt
+!results/checkpoints/combdetpatch_lora_adapters_only.pt
+results/logs/*.log
+
+# Auxiliary LaTeX
+paper/main.aux
+paper/main.bbl
+paper/main.blg
+paper/main.log
+paper/main.out
+paper/main.toc
+paper/*.synctex.gz

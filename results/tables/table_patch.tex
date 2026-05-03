@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Module 3 (RAG explanation) and Module 4 (CoT patch) quality on the PrimeVul + CVEfixes-Python subsets.}
+\label{tab:patch}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ll}
+\hline
+metric & value \\
+\hline
+Mean BLEU-4 (M4 patch vs. CVEfixes ground-truth) & 0.3973 \\
+Mean ROUGE-L (M4 patch vs. CVEfixes ground-truth) & 0.7251 \\
+Semgrep clean rate on patched code & 0.9000 \\
+End-to-end fix rate (Semgrep buggy to clean transition) & 0.5000 \\
+RAG CWE-confirmation rate (M3 vs. gold CWE) & 0.0600 \\
+Mean explanation length (chars) & 102.0000 \\
+\hline
+\end{tabular}}
+\end{table}
